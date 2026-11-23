@@ -10,11 +10,10 @@ class VarExpr(override val value: String) : Expr(), AtomExpr {
     override fun toString(): String = value
 
     override fun eval(ctx: EvalContext): Expr {
-        var result = ctx.lookup(value)
-        if (result == null)
-            result = this
+        val result = ctx.lookup(value) ?: return this
 
-        return result
+        // A SetDelayed value is stored unevaluated, so evaluate it on each read
+        return if (ctx.isDelayed(value)) result.eval(ctx) else result
     }
 
     override fun equals(e: Expr): Boolean {

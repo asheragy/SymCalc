@@ -14,6 +14,9 @@ class EvalContext private constructor(private val parent: EvalContext?) {
 
     private val vars = HashMap<String, Expr>()
 
+    /** Names in this frame bound with SetDelayed; their value is re-evaluated on every read. */
+    private val delayed = HashSet<String>()
+
     constructor() : this(null)
 
     /** Reads walk outward: this frame, then its parent, up to the root. */
@@ -28,6 +31,7 @@ class EvalContext private constructor(private val parent: EvalContext?) {
      */
     operator fun set(name: String, value: Expr) {
         vars[name] = value
+        delayed.remove(name)
     }
 
     operator fun get(name: String): Expr? = lookup(name)
@@ -38,12 +42,25 @@ class EvalContext private constructor(private val parent: EvalContext?) {
      * This is the only write that can reach the root.
      */
     fun assign(name: String, value: Expr) {
-        (frameBinding(name) ?: root()).vars[name] = value
+        (frameBinding(name) ?: root())[name] = value
     }
+
+    /** x := expr. Same target frame as assign; the value is stored unevaluated and marked delayed. */
+    fun assignDelayed(name: String, value: Expr) {
+        val frame = frameBinding(name) ?: root()
+        frame.vars[name] = value
+        frame.delayed.add(name)
+    }
+
+    /** True if the innermost binding of the name was made with SetDelayed. */
+    fun isDelayed(name: String): Boolean = frameBinding(name)?.delayed?.contains(name) ?: false
 
     /** Unset[x] / Clear[x]: remove the innermost binding of the name, if any. */
     fun unset(name: String) {
-        frameBinding(name)?.vars?.remove(name)
+        frameBinding(name)?.let {
+            it.vars.remove(name)
+            it.delayed.remove(name)
+        }
     }
 
     private fun frameBinding(name: String): EvalContext? {

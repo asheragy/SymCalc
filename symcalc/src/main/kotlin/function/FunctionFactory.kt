@@ -139,6 +139,7 @@ object FunctionFactory {
 
         // Categorize these
         "Set" to { Set(*it) },
+        "SetDelayed" to { SetDelayed(*it) },
         "CompoundExpression" to { CompoundExpression(*it) },
 
         "If" to { If(*it) },
