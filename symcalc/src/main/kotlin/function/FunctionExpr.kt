@@ -10,8 +10,8 @@ import org.cerion.symcalc.number.NumberType
 
 abstract class FunctionExpr (vararg e: Any) : MultiExpr(convertArgs(*e))
 {
-    // TODO this is only needed to make copy, should be an easier way
-    val name: String = this.javaClass.simpleName
+    /** Head of the call. Built-ins use their class name; UserFunctionExpr supplies its own. */
+    open val name: String get() = javaClass.simpleName
 
     open val attributes: Set<Attribute> get() = emptySet()
     protected fun has(a: Attribute) = a in attributes
@@ -135,7 +135,7 @@ abstract class FunctionExpr (vararg e: Any) : MultiExpr(convertArgs(*e))
     }
 
     /** Same head, new arguments. Built-ins go through the factory; user calls keep their head name. */
-    protected open fun copy(newArgs: List<Expr>): FunctionExpr =
+    open fun copy(newArgs: List<Expr>): FunctionExpr =
         FunctionFactory.createInstance(name, *newArgs.toTypedArray())
 
     override fun equals(e: Expr): Boolean {

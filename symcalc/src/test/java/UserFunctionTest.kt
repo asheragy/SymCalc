@@ -1,45 +1,57 @@
 package org.cerion.symcalc
 
-import org.cerion.symcalc.expression.Expr
 import org.cerion.symcalc.expression.VarExpr
 import org.cerion.symcalc.function.arithmetic.Plus
 import org.cerion.symcalc.number.Integer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class UserFunctionTest {
 
+    private val x = VarExpr("x")
+    private val y = VarExpr("y")
+
     @Test
     fun basic_substitution() {
-        val uf = UserFunction("foo", VarExpr("x"), VarExpr("x"))
+        val uf = UserFunction("foo", listOf(x), x)
+        val ctx = EvalContext()
 
-        // Same input
-        var input: Expr = VarExpr("x")
-        var output = uf.eval(input)
-        assertEquals(input, output)
-
-        // Number
-        input = Integer(5)
-        output = uf.eval(input)
-        assertEquals(input, output)
-
-        // Another variable
-        input = VarExpr("y")
-        output = uf.eval(input)
-        assertEquals(input, output)
+        assertEquals(x, uf.apply(arrayOf(x), ctx))
+        assertEquals(Integer(5), uf.apply(arrayOf(Integer(5)), ctx))
+        assertEquals(y, uf.apply(arrayOf(y), ctx))
     }
 
     @Test
     fun addition() {
-        val e = Plus(VarExpr("x"), VarExpr("x"))
-        val uf = UserFunction("foo", e, VarExpr("x"))
+        val uf = UserFunction("foo", listOf(x), Plus(x, x))
+        val ctx = EvalContext()
 
-        var input: Expr = Integer(5)
-        var output = uf.eval(input)
-        assertEquals(Integer(10), output)
+        assertEquals(Integer(10), uf.apply(arrayOf(Integer(5)), ctx))
+        assertEquals(Integer(2), uf.apply(arrayOf(Integer(1)), ctx))
+    }
 
-        input = Integer(1)
-        output = uf.eval(input)
-        assertEquals(Integer(2), output)
+    @Test
+    fun bodySeesCallersVariables() {
+        val uf = UserFunction("foo", listOf(x), Plus(x, y))
+        val ctx = EvalContext()
+        ctx.assign("y", Integer(5))
+
+        assertEquals(Integer(6), uf.apply(arrayOf(Integer(1)), ctx))
+    }
+
+    @Test
+    fun parametersDoNotLeak() {
+        val uf = UserFunction("foo", listOf(x), x)
+        val ctx = EvalContext()
+        uf.apply(arrayOf(Integer(1)), ctx)
+
+        assertEquals(x, x.eval(ctx))
+    }
+
+    @Test
+    fun wrongParameterCount() {
+        val uf = UserFunction("foo", listOf(x), x)
+        assertTrue(uf.apply(arrayOf(Integer(1), Integer(2)), EvalContext()).isError)
     }
 }

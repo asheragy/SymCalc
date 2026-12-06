@@ -17,6 +17,13 @@ class EvalContext private constructor(private val parent: EvalContext?) {
     /** Names in this frame bound with SetDelayed; their value is re-evaluated on every read. */
     private val delayed = HashSet<String>()
 
+    /**
+     * User function definitions, f(x) = body. Kept apart from vars because a definition is not a
+     * value: evaluating the bare name f does not return it, and f = 5 does not replace it.
+     * Only the root frame's map is used; there are no local function definitions yet.
+     */
+    private val functions = HashMap<String, UserFunction>()
+
     constructor() : this(null)
 
     /** Reads walk outward: this frame, then its parent, up to the root. */
@@ -54,6 +61,14 @@ class EvalContext private constructor(private val parent: EvalContext?) {
 
     /** True if the innermost binding of the name was made with SetDelayed. */
     fun isDelayed(name: String): Boolean = frameBinding(name)?.delayed?.contains(name) ?: false
+
+    /** Definition of a user function, or null if the name has none. */
+    fun lookupFunction(name: String): UserFunction? = root().functions[name]
+
+    /** f(x) = body. Definitions are always global. */
+    fun assignFunction(function: UserFunction) {
+        root().functions[function.name] = function
+    }
 
     /** Unset[x] / Clear[x]: remove the innermost binding of the name, if any. */
     fun unset(name: String) {

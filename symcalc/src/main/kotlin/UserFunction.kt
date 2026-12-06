@@ -1,34 +1,26 @@
 package org.cerion.symcalc
 
+import org.cerion.symcalc.expression.ErrorExpr
 import org.cerion.symcalc.expression.Expr
 import org.cerion.symcalc.expression.VarExpr
 
-class UserFunction(private val name: String, private val expr: Expr, vararg vars: VarExpr) {
+/**
+ * Definition of a user function, f(x, y) = body. Stored in EvalContext under its name.
+ * It is not an expression: the call f(1, 2) is (UserFunctionExpr), this is what the call looks up.
+ */
+class UserFunction(val name: String, val params: List<VarExpr>, val body: Expr) {
 
-    private val vars: List<VarExpr> = vars.asList()
+    /** Bind the parameters in a child of the caller's context and evaluate the body there. */
+    fun apply(args: Array<out Expr>, ctx: EvalContext): Expr {
+        if (args.size != params.size)
+            return ErrorExpr("$name called with ${args.size} parameters, expected ${params.size}")
 
-    fun eval(vararg params: Expr): Expr {
-        val ctx = EvalContext()
+        val frame = ctx.child()
+        for (i in params.indices)
+            frame[params[i].value] = args[i]
 
-        if (params.size != vars.size)
-            throw IllegalArgumentException()
-
-        for (i in vars.indices) {
-            ctx[vars[i].value] = params[i]
-        }
-
-        return expr.eval(ctx)
+        return body.eval(frame)
     }
 
-    override fun toString(): String {
-
-        var params = ""
-        for (i in vars.indices) {
-            if (i > 0)
-                params += ","
-            params += vars[i]
-        }
-
-        return "$name[$params] = $expr"
-    }
+    override fun toString(): String = "$name[${params.joinToString(", ")}] = $body"
 }

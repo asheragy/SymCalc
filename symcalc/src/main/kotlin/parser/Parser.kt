@@ -2,6 +2,7 @@ package org.cerion.symcalc.parser
 
 import org.cerion.symcalc.expression.*
 import org.cerion.symcalc.function.FunctionExpr
+import org.cerion.symcalc.function.UserFunctionExpr
 import org.cerion.symcalc.function.arithmetic.Divide
 import org.cerion.symcalc.function.arithmetic.Plus
 import org.cerion.symcalc.function.arithmetic.Power
@@ -137,8 +138,13 @@ class Parser(private val lex: Lexer, start: Expr? = null) {
             }
             // Variable
             'v' -> {
+                val ident = tokval
                 getNext()
-                return VarExpr(tokval)
+                // A name the factory does not know followed by ( is a call of a user function
+                if (token == '(')
+                    return UserFunctionExpr(ident, *callArgs().toTypedArray())
+
+                return VarExpr(ident)
             }
             // Initial input is passed in Expr
             '%' -> {
@@ -178,22 +184,7 @@ class Parser(private val lex: Lexer, start: Expr? = null) {
                 if (token != '(')
                     println("missing ident (")
 
-                getNext()
-                val functionArgs = mutableListOf(expr())
-
-                //Add additional parameters
-                while (token == ',')
-                {
-                    getNext()
-                    functionArgs.add(expr())
-                }
-
-                if (token == ')') {
-                    getNext()
-                    return FunctionExpr.createFunction(ident, *functionArgs.toTypedArray())
-                } else
-                    throw ParseException("Function missing closing ')'")
-
+                return FunctionExpr.createFunction(ident, *callArgs().toTypedArray())
             }
             CONST -> {
                 getNext()
@@ -211,6 +202,24 @@ class Parser(private val lex: Lexer, start: Expr? = null) {
             }
             else -> throw ParseException("Incomplete expression")
         }
+    }
+
+    /** Arguments of a call. The current token is the opening bracket. */
+    private fun callArgs(): List<Expr> {
+        getNext()
+        val functionArgs = mutableListOf(expr())
+
+        //Add additional parameters
+        while (token == ',') {
+            getNext()
+            functionArgs.add(expr())
+        }
+
+        if (token != ')')
+            throw ParseException("Function missing closing ')'")
+
+        getNext()
+        return functionArgs
     }
 
     private fun getNext() {
