@@ -179,6 +179,27 @@ abstract class FunctionExpr (vararg e: Any) : MultiExpr(convertArgs(*e))
             throw ValidationException(String.format("parameter %d must be type %s", position, type))
     }
 
+    /** Parameter must name a function: a built-in symbol or the name of a user function. */
+    @Throws(ValidationException::class)
+    protected fun validateParameterFunction(position: Int) {
+        if (size < position+1)
+            validateParameterCount(position+1)
+
+        val e = get(position)
+        if (e !is SymbolExpr && e !is VarExpr)
+            throw ValidationException(String.format("parameter %d must be a function", position))
+    }
+
+    /**
+     * Applies a function-valued argument to arguments. A built-in symbol goes through the factory;
+     * a bare name is a call of a user function, which evaluates to itself when it has no definition.
+     */
+    protected fun applyFunction(f: Expr, vararg e: Expr): Expr = when (f) {
+        is SymbolExpr -> createFunction(f.value, *e).eval(ctx)
+        is VarExpr -> UserFunctionExpr(f.value, *e).eval(ctx)
+        else -> throw IllegalArgumentException("$f is not a function")
+    }
+
     @Throws(ValidationException::class)
     protected fun validateNumberType(position: Int, numberType: NumberType) {
         if (size < position+1)

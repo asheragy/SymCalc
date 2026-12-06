@@ -5,6 +5,7 @@ import org.cerion.symcalc.constant.Null
 import org.cerion.symcalc.constant.Pi
 import org.cerion.symcalc.expression.Expr
 import org.cerion.symcalc.expression.ListExpr
+import org.cerion.symcalc.expression.SymbolExpr
 import org.cerion.symcalc.expression.VarExpr
 import org.cerion.symcalc.function.arithmetic.Plus
 import org.cerion.symcalc.function.arithmetic.Power
@@ -131,6 +132,82 @@ class UserFunctionExprTest {
 
         assertEquals(Integer(5), fVar.eval(ctx))
         assertEquals(Integer(9), f(3).eval(ctx))
+    }
+
+    @Test
+    fun variableHoldingFunction() {
+        // g = f, then g(3) calls f
+        val ctx = EvalContext()
+        Set(f(x), Power(x, 2)).eval(ctx)
+        Set(VarExpr("g"), VarExpr("f")).eval(ctx)
+
+        assertEquals(Integer(9), g(3).eval(ctx))
+        assertEquals(Power(y, 2), g(y).eval(ctx))
+    }
+
+    @Test
+    fun variableHoldingFunction_delayed() {
+        val ctx = EvalContext()
+        Set(f(x), Power(x, 2)).eval(ctx)
+        SetDelayed(VarExpr("g"), VarExpr("f")).eval(ctx)
+
+        assertEquals(Integer(9), g(3).eval(ctx))
+    }
+
+    @Test
+    fun variableHoldingFunction_chain() {
+        val ctx = EvalContext()
+        Set(f(x), Power(x, 2)).eval(ctx)
+        Set(VarExpr("g"), VarExpr("f")).eval(ctx)
+        Set(VarExpr("h"), VarExpr("g")).eval(ctx)
+
+        assertEquals(Integer(9), UserFunctionExpr("h", 3).eval(ctx))
+    }
+
+    @Test
+    fun variableHoldingFunction_undefined() {
+        // g = f with no definition for f, the call is rewritten to f and stays unevaluated
+        val ctx = EvalContext()
+        Set(VarExpr("g"), VarExpr("f")).eval(ctx)
+
+        assertEquals<Expr>(f(3), g(3).eval(ctx))
+    }
+
+    @Test
+    fun variableHoldingFunction_builtIn() {
+        val ctx = EvalContext()
+        Set(VarExpr("g"), SymbolExpr("Sin")).eval(ctx)
+
+        assertEquals(Integer(0), g(0).eval(ctx))
+        assertEquals<Expr>(Sin(x), g(x).eval(ctx))
+    }
+
+    @Test
+    fun variableHoldingFunction_ownDefinitionWins() {
+        // g has its own definition, the variable g is not consulted
+        val ctx = EvalContext()
+        Set(f(x), Power(x, 2)).eval(ctx)
+        Set(g(x), Plus(x, 1)).eval(ctx)
+        Set(VarExpr("g"), VarExpr("f")).eval(ctx)
+
+        assertEquals(Integer(4), g(3).eval(ctx))
+    }
+
+    @Test
+    fun variableHoldingNonFunction() {
+        // g = 5 is not a function name, g(3) stays as it is
+        val ctx = EvalContext()
+        Set(VarExpr("g"), Integer(5)).eval(ctx)
+
+        assertEquals<Expr>(g(3), g(3).eval(ctx))
+    }
+
+    @Test
+    fun variableNamingItself() {
+        val ctx = EvalContext()
+        ctx.assign("g", VarExpr("g"))
+
+        assertEquals<Expr>(g(3), g(3).eval(ctx))
     }
 
     @Test

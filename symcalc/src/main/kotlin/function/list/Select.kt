@@ -1,6 +1,5 @@
 package org.cerion.symcalc.function.list
 
-import org.cerion.symcalc.expression.SymbolExpr
 import org.cerion.symcalc.expression.BoolExpr
 import org.cerion.symcalc.expression.Expr
 import org.cerion.symcalc.expression.ListExpr
@@ -13,8 +12,7 @@ class Select(vararg e: Expr) : FunctionExpr(*e) {
         val result = mutableListOf<Expr>()
 
         for (i in 0 until list.size) {
-            val f = (args[1] as SymbolExpr)
-            val e = createFunction(f.value, list[i]).eval(ctx)
+            val e = applyFunction(args[1], list[i])
 
             if (e.equals(BoolExpr.TRUE)) {
                 result.add(list[i])
@@ -26,6 +24,6 @@ class Select(vararg e: Expr) : FunctionExpr(*e) {
 
     override fun validate() {
         validateParameterType(0, ExprType.LIST)
-        validateParameterType(1, ExprType.SYMBOL)
+        validateParameterFunction(1)
     }
 }

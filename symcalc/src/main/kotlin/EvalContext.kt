@@ -70,6 +70,11 @@ class EvalContext private constructor(private val parent: EvalContext?) {
         root().functions[function.name] = function
     }
 
+    /** Remove the definition of a user function, if any. Calls of it go back to evaluating to themselves. */
+    fun unsetFunction(name: String) {
+        root().functions.remove(name)
+    }
+
     /** Unset[x] / Clear[x]: remove the innermost binding of the name, if any. */
     fun unset(name: String) {
         frameBinding(name)?.let {
