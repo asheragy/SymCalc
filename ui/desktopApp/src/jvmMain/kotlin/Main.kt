@@ -15,7 +15,7 @@ import androidx.compose.ui.window.application
 @Preview
 fun App() {
     MaterialTheme {
-        Calculator()
+        Calculator(horizontalKeyPad = true)
         //Graph()
         //MathEditorDemoScreenWithKeypad()
 
