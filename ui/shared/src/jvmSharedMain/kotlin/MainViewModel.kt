@@ -52,8 +52,6 @@ class MainViewModel(initialDisplay: String = "") {
         _mathText = ""
     }
 
-    // TODO auto closing bracket "(3+1 = 4"
-
     fun onKey(key: Key) {
 
         when(key) {
@@ -132,7 +130,7 @@ class MainViewModel(initialDisplay: String = "") {
         val inputEval = eval()
         if (!inputEval.isError) {
             val previewStr = exprToString(inputEval)
-            _mathText = Expr.parse(_input).toLatex()
+            _mathText = parseInput().toLatex()
             // Nothing to preview when the input is already just the value
             _preview = if (previewStr != display.value) previewStr else ""
         }
@@ -153,17 +151,23 @@ class MainViewModel(initialDisplay: String = "") {
         }
     }
 
-    private fun eval(): Expr {
-        val input = _input!!
+    private fun eval(): Expr = parseInput().eval()
 
-        val inputExpr = if (input.startsWith(EXPR_PLACEHOLDER)) {
+    private fun parseInput(): Expr {
+        val input = closeBrackets(_input)
+
+        return if (input.startsWith(EXPR_PLACEHOLDER)) {
             val remaining = input.replace(EXPR_PLACEHOLDER, "")
             Expr.parse(lastExpr!!, remaining)
         }
         else {
             Expr.parse(input)
         }
+    }
 
-        return inputExpr.eval()
+    /** Calculators allow brackets to be left open "(3+1" the parser does not, so add any that are missing */
+    private fun closeBrackets(input: String): String {
+        val missing = input.count { it == '(' } - input.count { it == ')' }
+        return if (missing > 0) input + ")".repeat(missing) else input
     }
 }

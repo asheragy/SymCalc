@@ -47,6 +47,7 @@ class Parser(private val lex: Lexer, start: Expr? = null) {
 	 expr2 = expr3
 	       | term * expr3
 	       | term / expr3
+	       | term expr3      (implicit multiplication)
 
      expr3 = expr4
            | expr4 ^ expr3
@@ -92,6 +93,8 @@ class Parser(private val lex: Lexer, start: Expr? = null) {
                     getNext()
                     Divide(e, expr3())
                 }
+                // Implicit multiplication when another value follows directly: 2(3+4), 2Pi, (1+2)(3+4)
+                '(', NUMBER, CONST, FUNC, 'v' -> Times(e, expr3())
                 else -> return e
             }
         }
@@ -126,8 +129,10 @@ class Parser(private val lex: Lexer, start: Expr? = null) {
     private fun factor(): Expr {
         when (token) {
             NUMBER -> {
+                // Read before advancing, the next token may replace tokval
+                val number = tokval
                 getNext()
-                return NumberExpr.parse(tokval)
+                return NumberExpr.parse(number)
             }
             //Complex 1
             'i' -> {
@@ -186,8 +191,9 @@ class Parser(private val lex: Lexer, start: Expr? = null) {
                 return FunctionExpr.createFunction(ident, *callArgs().toTypedArray())
             }
             CONST -> {
+                val name = tokval
                 getNext()
-                return ConstExpr.getConstant(tokval)
+                return ConstExpr.getConstant(name)
             }
             '(' -> {
                 getNext()

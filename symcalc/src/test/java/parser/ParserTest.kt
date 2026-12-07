@@ -4,10 +4,7 @@ import org.cerion.symcalc.constant.Pi
 import org.cerion.symcalc.expression.Expr
 import org.cerion.symcalc.expression.ListExpr
 import org.cerion.symcalc.expression.VarExpr
-import org.cerion.symcalc.function.arithmetic.Divide
-import org.cerion.symcalc.function.arithmetic.Plus
-import org.cerion.symcalc.function.arithmetic.Power
-import org.cerion.symcalc.function.arithmetic.Times
+import org.cerion.symcalc.function.arithmetic.*
 import org.cerion.symcalc.function.combinatorial.Factorial
 import org.cerion.symcalc.number.Complex
 import org.cerion.symcalc.number.Integer
@@ -44,6 +41,26 @@ class ParserTest {
         assertEquals(RealDouble(5.0), Expr.parse("5."))
         assertEquals(Plus(RealDouble(0.5), RealDouble(0.25)), Expr.parse(".5+.25"))
         assertEquals(RealDouble(-0.5), Expr.parse("-.5"))
+    }
+
+    @Test
+    fun implicitMultiplication() {
+        val x = VarExpr("x")
+        assertEquals(Times(2, Plus(3, 4)), Expr.parse("2(3+4)"))
+        assertEquals(Times(Plus(1, 2), Plus(3, 4)), Expr.parse("(1+2)(3+4)"))
+        assertEquals(Times(Plus(3, 4), 2), Expr.parse("(3+4)2"))
+        assertEquals(Times(2, Pi()), Expr.parse("2Pi"))
+        assertEquals(Times(2, x), Expr.parse("2x"))
+        assertEquals(Times(2, Sqrt(9)), Expr.parse("2Sqrt(9)"))
+        assertEquals(Times(Sqrt(4), Sqrt(9)), Expr.parse("Sqrt(4)Sqrt(9)"))
+
+        // Same precedence as explicit multiplication
+        assertEquals(Plus(1, Times(2, Power(x, 2))), Expr.parse("1+2x^2"))
+        assertEquals(Divide(Times(2, Plus(3, 4)), 7), Expr.parse("2(3+4)/7"))
+
+        // Not multiplication
+        assertEquals(Subtract(2, 3), Expr.parse("2-3"))
+        assertEquals(Integer(19), Expr.parse("1+2(3+4)^2/7+4").eval())
     }
 
     @Test

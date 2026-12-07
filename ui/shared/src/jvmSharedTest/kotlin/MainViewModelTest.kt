@@ -94,7 +94,7 @@ class MainViewModelTest {
         assertResult("14", "2(3+4)")
         assertResult("21", "(1+2)(3+4)")
         assertResult("14", "(3+4)2")
-        assertResult("6.28318530718", "2Pi")
+        assertResult("6.28318530717959", "2Pi")
         assertResult("6", "2Sqrt(9)")
         assertResult("6", "Sqrt(4)Sqrt(9)")
         assertResult("19", "1+2(3+4)^2/7+4")
@@ -638,7 +638,7 @@ class MainViewModelTest {
     }
 
     // Longest first so "Log10(" is matched before "Log("
-    private val inputKeys: List<Pair<String, Key>> = Key.values()
+    private val inputKeys: List<Pair<String, Key>> = Key.entries
         .filter { it !in listOf(Key.DEL, Key.EVAL, Key.CLEAR, Key.DEBUG, Key.NOOP, Key.SQUARE) }
         .map { it.inputValue() to it }
         .sortedByDescending { it.first.length }
