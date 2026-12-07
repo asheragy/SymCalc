@@ -104,7 +104,7 @@ class MainViewModelTest {
     fun decimals() {
         assertResult("4", "1.5+2.5")
         assertResult("0.3", "0.1+0.2")
-        assertResult("3.05", "8.05-5") // TODO in MainViewModel
+        assertResult("3.05", "8.05-5")
         assertResult("3", "1.5*2")
         assertResult("0.02", "0.1*0.2")
         assertResult("1", ".5+.5")
@@ -118,8 +118,8 @@ class MainViewModelTest {
     fun divisionToDecimal() {
         assertResult("2.5", "10/4")
         assertResult("0.5", "1/2")
-        assertResult("0.333333333333", "1/3")
-        assertResult("0.666666666667", "2/3")
+        assertResult("0.333333333333333", "1/3")
+        assertResult("0.666666666666667", "2/3")
         assertResult("3.5", "7/2")
         assertResult("7", "7/2*2")
         assertResult("1", "1/3*3")
@@ -143,7 +143,7 @@ class MainViewModelTest {
         assertResult("81", "3^2^2", Key.NUM_3, Key.SQUARE, Key.SQUARE)
         assertResult("25", "(2+3)^2")
         assertResult("4", "Sqrt(16)")
-        assertResult("1.41421356237", "Sqrt(2)")
+        assertResult("1.4142135623731", "Sqrt(2)")
         assertResult("5", "Sqrt(9+16)")
         assertResult("5", "Sqrt(16)+1")
         assertResult("2", "Sqrt(2)^2")
@@ -152,19 +152,19 @@ class MainViewModelTest {
         assertResult("0.5", "Sqrt(0.25)")
         assertResult("2", "4^(1/2)")
         assertResult("2", "4^0.5")
-        assertResult("1.41421356237", "2^0.5")
+        assertResult("1.4142135623731", "2^0.5")
         assertResult("3", "27^(1/3)")
     }
 
     @Test
     fun constants() {
-        assertResult("3.14159265359", "Pi")
-        assertResult("2.71828182846", "E")
-        assertResult("6.28318530718", "2*Pi")
-        assertResult("4.14159265359", "Pi+1")
-        assertResult("9.86960440109", "Pi^2")
+        assertResult("3.14159265358979", "Pi")
+        assertResult("2.71828182845905", "E")
+        assertResult("6.28318530717959", "2*Pi")
+        assertResult("4.14159265358979", "Pi+1")
+        assertResult("9.86960440108936", "Pi^2")
         assertResult("1", "Pi/Pi")
-        assertResult("7.38905609893", "E^2")
+        assertResult("7.38905609893065", "E^2")
         assertResult("1", "E^0")
     }
 
@@ -180,9 +180,9 @@ class MainViewModelTest {
         assertResult("1", "Tan(Pi/4)")
         assertResult("0.5", "Sin(Pi/6)")
         assertResult("0.5", "Cos(Pi/3)")
-        assertResult("0.707106781187", "Sin(Pi/4)")
-        assertResult("0.841470984808", "Sin(1)")
-        assertResult("0.87758256189", "Cos(0.5)")
+        assertResult("0.707106781186548", "Sin(Pi/4)")
+        assertResult("0.841470984807897", "Sin(1)")
+        assertResult("0.877582561890373", "Cos(0.5)")
         assertResult("1", "Sin(1)^2+Cos(1)^2")
         assertResult("3", "1+2*Cos(0)")
         assertResult("1", "Cos(Sin(0))")
@@ -192,13 +192,13 @@ class MainViewModelTest {
     fun logs() {
         assertResult("1", "Log(E)")
         assertResult("0", "Log(1)")
-        assertResult("0.69314718056", "Log(2)")
+        assertResult("0.693147180559945", "Log(2)")
         assertResult("3", "Log(E^3)")
         assertResult("5", "E^Log(5)")
         assertResult("2", "Log10(100)")
         assertResult("3", "Log10(1000)")
         assertResult("0", "Log10(1)")
-        assertResult("0.301029995664", "Log10(2)")
+        assertResult("0.301029995663981", "Log10(2)")
         assertResult("-1", "Log10(0.1)")
         assertResult("5", "Log10(100)+3")
     }

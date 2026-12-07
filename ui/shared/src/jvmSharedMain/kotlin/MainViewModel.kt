@@ -4,8 +4,16 @@ import org.cerion.symcalc.expression.ErrorExpr
 import org.cerion.symcalc.expression.Expr
 import org.cerion.symcalc.number.Integer
 import org.cerion.symcalc.number.RealBigDec
+import org.cerion.symcalc.number.RealDouble
 
 private const val EXPR_PLACEHOLDER = "<EXPR>"
+
+// Input text of keys that insert a word like "Sin(" or "Pi", longest first so "Log10(" is checked before "Log("
+private val multiCharInputs = Key.values()
+    .filter { it.startsOperand }
+    .map { it.inputValue() }
+    .filter { it.length > 1 }
+    .sortedByDescending { it.length }
 
 class MainViewModel(initialDisplay: String = "") {
     private var _input by mutableStateOf<String>(initialDisplay)
@@ -34,9 +42,7 @@ class MainViewModel(initialDisplay: String = "") {
 
     init {
         if (initialDisplay.isNotEmpty()) {
-            var expr = Expr.parse(initialDisplay)
-            _mathText = expr.toLatex()
-            _preview = expr.eval().toString()
+            refreshDerivedText()
         }
     }
 
@@ -52,16 +58,21 @@ class MainViewModel(initialDisplay: String = "") {
 
         when(key) {
             Key.DEL -> {
-                if (preview.value!!.isEmpty())
-                    _input = ""
-                if (_input.isNotEmpty())
-                    _input = _input.substring(0, _input.length - 1)
+                _input = when {
+                    // Result is a single value, nothing to partially delete
+                    _input == EXPR_PLACEHOLDER -> ""
+                    _input.isEmpty() -> ""
+                    else -> {
+                        // "Sin(" and "Pi" are entered with one key so are removed as one
+                        val token = multiCharInputs.firstOrNull { _input.endsWith(it) }
+                        _input.dropLast(token?.length ?: 1)
+                    }
+                }
             }
             Key.CLEAR -> {
                 clear()
             }
             Key.EVAL -> {
-                // TODO fix precision 8.05 - 5
                 val result = eval()
 
                 if (result.isError)
@@ -76,7 +87,11 @@ class MainViewModel(initialDisplay: String = "") {
                 // Nothing
             }
             else -> {
-                _input = _input + key.inputValue()
+                // A value typed straight after a result starts a new calculation, an operator continues from it
+                _input = if (_input == EXPR_PLACEHOLDER && key.startsOperand)
+                    key.inputValue()
+                else
+                    _input + key.inputValue()
                 //println("updated = " + _input)
             }
         }
@@ -107,12 +122,19 @@ class MainViewModel(initialDisplay: String = "") {
     }
 
     private fun refreshDerivedText() {
+        if (_input.isEmpty()) {
+            _preview = ""
+            _mathText = ""
+            return
+        }
+
+        // On error the input is incomplete, keep showing the last valid preview
         val inputEval = eval()
         if (!inputEval.isError) {
             val previewStr = exprToString(inputEval)
             _mathText = Expr.parse(_input).toLatex()
-            if (previewStr != _input)
-                _preview = exprToString(inputEval)
+            // Nothing to preview when the input is already just the value
+            _preview = if (previewStr != display.value) previewStr else ""
         }
     }
 
@@ -120,13 +142,15 @@ class MainViewModel(initialDisplay: String = "") {
         val e = when(expr) {
             is ErrorExpr -> expr
             is Integer -> expr
-            else -> expr.eval(12)
+            else -> expr.eval(Expr.MachinePrecision)
         }
 
-        return if (e is RealBigDec)
-            e.toString().split("`")[0]
-        else
-            e.toString()
+        return when (e) {
+            is RealBigDec -> e.toString().split("`")[0]
+            // Whole valued reals show as 4 rather than 4.0
+            is RealDouble -> e.toString().removeSuffix(".0")
+            else -> e.toString()
+        }
     }
 
     private fun eval(): Expr {

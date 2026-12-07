@@ -5,6 +5,7 @@ import org.cerion.symcalc.constant.E
 import org.cerion.symcalc.constant.Pi
 import org.cerion.symcalc.expression.Expr
 import org.cerion.symcalc.expression.VarExpr
+import org.cerion.symcalc.function.trig.Sin
 import org.cerion.symcalc.number.Integer
 import org.cerion.symcalc.number.Rational
 import org.cerion.symcalc.number.RealDouble
@@ -51,6 +52,17 @@ class PlusTest {
     @Test
     fun toStringTest() {
         assertEquals("5 + 3.14 + E", Plus(Integer(5), RealDouble(3.14), E()).toString())
+    }
+
+    // Same as Mathematica, machine reals that differ only in the last bit are treated as the same term
+    @Test
+    fun likeTerms_doublesDifferInLastBit() {
+        val x = VarExpr("x")
+        val a = Sin(Times(RealDouble(0.3), x))
+        val b = Sin(Times(RealDouble(0.30000000000000004), x))
+        assertEquals(a.toString(), b.toString())
+
+        assertEquals(Times(Integer.TWO, a), Plus(a, b).eval())
     }
 
     @Test

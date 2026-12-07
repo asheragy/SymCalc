@@ -62,7 +62,7 @@ sealed class NumberExpr : Expr(), Comparable<NumberExpr> {
                     Complex(Integer.ZERO, parse(num))
             }
 
-            return if (s.indexOf('.') > 0) {
+            return if (s.indexOf('.') >= 0) {
                 val value = java.lang.Double.parseDouble(s)
                 if (value.toString().length < s.length)
                     return RealBigDec(BigDecimal(s))

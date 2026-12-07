@@ -38,6 +38,15 @@ class ParserTest {
     }
 
     @Test
+    fun decimals() {
+        assertEquals(RealDouble(0.5), Expr.parse("0.5"))
+        assertEquals(RealDouble(0.5), Expr.parse(".5"))
+        assertEquals(RealDouble(5.0), Expr.parse("5."))
+        assertEquals(Plus(RealDouble(0.5), RealDouble(0.25)), Expr.parse(".5+.25"))
+        assertEquals(RealDouble(-0.5), Expr.parse("-.5"))
+    }
+
+    @Test
     fun orderOfOperations() {
         assertEquals(Power(2, Power(3,2)), Expr.parse("2^3^2"))
     }

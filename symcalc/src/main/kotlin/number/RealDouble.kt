@@ -7,6 +7,8 @@ import org.cerion.symcalc.function.arithmetic.Exp
 import org.cerion.symcalc.function.arithmetic.Log
 import org.cerion.symcalc.function.arithmetic.Power
 import org.cerion.symcalc.function.arithmetic.Times
+import java.math.BigDecimal
+import java.math.MathContext
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -19,7 +21,13 @@ class RealDouble(override val value: Double = 0.0) : NumberExpr(), AtomExpr {
     override val isNegative: Boolean get() = value < 0
     override val precision: Int get() = MachinePrecision
 
-    override fun toString(): String = "" + value
+    // Rounded to the 15 digits a double reliably holds so 0.1 + 0.2 shows 0.3, value keeps full precision
+    override fun toString(): String {
+        if (value.isNaN() || value.isInfinite())
+            return value.toString()
+
+        return BigDecimal(value).round(MathContext(15)).toDouble().toString()
+    }
 
     override fun toPrecision(precision: Int): NumberExpr {
         return this // Cannot upgrade precision so do nothing

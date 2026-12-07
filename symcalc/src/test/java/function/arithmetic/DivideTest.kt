@@ -22,7 +22,7 @@ class DivideTest {
 
         e = Divide(Integer(10), Integer(6))
         e = N(e).eval()
-        assertEquals("1.6666666666666667", e.toString())
+        assertEquals("1.66666666666667", e.toString())
     }
 
     @Test

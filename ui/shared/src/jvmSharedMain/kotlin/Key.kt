@@ -36,6 +36,13 @@ enum class Key {
     DEBUG,
     NOOP;
 
+    /** True if this key begins a new value (digit, constant, function) rather than continuing one with an operator */
+    val startsOperand: Boolean
+        get() = when(this) {
+            DOT, SIN, COS, TAN, LN, LOG, SQRT, E, PI, BRACKET_LEFT -> true
+            else -> ordinal >= NUM_0.ordinal && ordinal <= NUM_9.ordinal
+        }
+
     fun inputValue(): String {
         if (ordinal >= NUM_0.ordinal && ordinal <= NUM_9.ordinal)
             return (ordinal - NUM_0.ordinal).toString()
