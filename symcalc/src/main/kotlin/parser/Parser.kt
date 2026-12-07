@@ -48,15 +48,15 @@ class Parser(private val lex: Lexer, start: Expr? = null) {
 	       | term * expr3
 	       | term / expr3
 
-     expr3 = factor
-           | expr ^ factor
+     expr3 = expr4
+           | expr4 ^ expr3
 
      expr4 = factor
            | expr!
 
 	factor = integer
 	       |  x
-	       | - expr
+	       | - expr3
 	       | foo(expr)
 	       | (expr)
 	       | % - Value passed in for start
@@ -98,17 +98,15 @@ class Parser(private val lex: Lexer, start: Expr? = null) {
     }
 
     private fun expr3(): Expr {
-        var e = expr4()
+        val e = expr4()
 
-        while (true) {
-            e = when(token) {
-                '^' -> {
-                    getNext()
-                    Power(e, expr4())
-                }
-                else -> return e
-            }
+        // Right associative: 2^3^2 = 2^(3^2)
+        if (token == '^') {
+            getNext()
+            return Power(e, expr3())
         }
+
+        return e
     }
 
     private fun expr4(): Expr {
@@ -154,7 +152,8 @@ class Parser(private val lex: Lexer, start: Expr? = null) {
             // Negate
             '-' -> {
                 getNext()
-                var next = factor()
+                // Binds looser than ^ and !: -3^2 = -(3^2)
+                var next = expr3()
                 //if number just negate it
                 if (next is NumberExpr)
                     next = next.unaryMinus()

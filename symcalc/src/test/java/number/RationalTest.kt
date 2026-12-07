@@ -74,6 +74,29 @@ class RationalTest : NumberTestBase() {
     }
 
     @Test
+    fun integerDivide_negativeDenominator_toInteger() {
+        assertEquals(Integer(-3), Integer(6) / Integer(-2))
+        assertEquals(Integer(3), Integer(-6) / Integer(-2))
+        assertEquals(Integer(-3), Integer(3) / Integer(-1))
+    }
+
+    @Test
+    fun integerDivide_signOnNumerator() {
+        var n = (Integer(2) / Integer(-3)) as Rational
+        assertEquals(Integer(-2), n.numerator)
+        assertEquals(Integer(3), n.denominator)
+
+        // Reduced by GCD first
+        n = (Integer(4) / Integer(-6)) as Rational
+        assertEquals(Integer(-2), n.numerator)
+        assertEquals(Integer(3), n.denominator)
+
+        n = (Integer(-2) / Integer(-3)) as Rational
+        assertEquals(Integer(2), n.numerator)
+        assertEquals(Integer(3), n.denominator)
+    }
+
+    @Test
     fun eval_reduces() {
         assertEquals(Integer.TWO, Rational(2, 4).numerator)
         assertEquals(Integer.ONE, (Rational(2, 4).eval() as Rational).numerator)

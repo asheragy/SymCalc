@@ -4,9 +4,11 @@ import org.cerion.symcalc.constant.Pi
 import org.cerion.symcalc.expression.Expr
 import org.cerion.symcalc.expression.ListExpr
 import org.cerion.symcalc.expression.VarExpr
+import org.cerion.symcalc.function.arithmetic.Divide
 import org.cerion.symcalc.function.arithmetic.Plus
 import org.cerion.symcalc.function.arithmetic.Power
 import org.cerion.symcalc.function.arithmetic.Times
+import org.cerion.symcalc.function.combinatorial.Factorial
 import org.cerion.symcalc.number.Complex
 import org.cerion.symcalc.number.Integer
 import org.cerion.symcalc.number.Rational
@@ -26,6 +28,18 @@ class ParserTest {
         assertEquals(Pi(), Expr.parse("Pi"))
         assertEquals(RealDouble(3.44), Expr.parse("2.34 + 1.1").eval())
         assertEquals(Integer(3), Expr.parse("Plus(1,2)").eval())
+    }
+
+    @Test
+    fun negative() {
+        assertEquals(Divide(6, -2), Expr.parse("6/-2"))
+        assertEquals(Times(-1, Power(3,2)), Expr.parse("-3^2"))
+        assertEquals(Times(-1, Factorial(3)), Expr.parse("-3!"))
+    }
+
+    @Test
+    fun orderOfOperations() {
+        assertEquals(Power(2, Power(3,2)), Expr.parse("2^3^2"))
     }
 
     @Test

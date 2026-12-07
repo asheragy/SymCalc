@@ -77,7 +77,7 @@ class MainViewModel(initialDisplay: String = "") {
             }
             else -> {
                 _input = _input + key.inputValue()
-                println("updated = " + _input)
+                //println("updated = " + _input)
             }
         }
 

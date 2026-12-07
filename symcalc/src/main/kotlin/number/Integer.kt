@@ -88,7 +88,7 @@ class Integer(override val value: BigInteger) : NumberExpr(), AtomExpr {
                     else if (other.unaryMinus().isOne)
                         return this.unaryMinus()
 
-                    return Rational(this, other)
+                    return Rational(this, other).eval()
                 }
 
                 //Divide both by GCD
@@ -98,7 +98,7 @@ class Integer(override val value: BigInteger) : NumberExpr(), AtomExpr {
                 if (b.isOne)
                     return a
 
-                return Rational(a, b)
+                return Rational(a, b).eval()
             }
             is Rational -> return this * Rational(other.denominator, other.numerator)
             is Complex -> return Complex(this) / other
